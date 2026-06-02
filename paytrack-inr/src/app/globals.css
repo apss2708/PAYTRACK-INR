@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --page-bg: #f7f1ea;
+  --ink: #1c1a16;
+  --muted: #5f5448;
+  --card: #fffaf2;
+  --accent: #e26a3b;
+  --accent-strong: #bb4a26;
+  --accent-2: #2c6a4f;
+  --stroke: #e6dac9;
+  --shadow: 0 20px 60px rgba(15, 12, 9, 0.12);
+  --shadow-soft: 0 10px 30px rgba(15, 12, 9, 0.12);
+  --font-body: var(--font-plex-sans);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: rgba(226, 106, 59, 0.25);
+}
+
+.surface-card {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow);
+}
+
+.surface-soft {
+  background: #ffffff;
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow-soft);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-reset {
+    box-shadow: none !important;
+  }
+}
