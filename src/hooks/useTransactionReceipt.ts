@@ -4,13 +4,12 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useReactToPrint } from "react-to-print";
 import { parseNetwork } from "@/lib/networks";
+import { HASH_REGEX } from "@/lib/validation";
 import type { StellarNetwork, TxReceipt } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
 /* ------------------------------------------------------------------ */
-
-const HASH_REGEX = /^[0-9a-f]{64}$/i;
 
 /* ------------------------------------------------------------------ */
 /*  Utility helpers                                                   */

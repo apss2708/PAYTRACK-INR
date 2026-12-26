@@ -5,9 +5,9 @@
  * making log entries parseable by log aggregators (Datadog, CloudWatch, etc.).
  */
 
-export type LogLevel = "info" | "warn" | "error";
+type LogLevel = "info" | "warn" | "error";
 
-export type LogEntry = {
+type LogEntry = {
   level: LogLevel;
   message: string;
   timestamp: string;

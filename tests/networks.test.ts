@@ -1,9 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { NETWORKS, parseNetwork, isStellarNetwork } from "../src/lib/networks";
-import {
-  checkRateLimit,
-  toPaymentRecord,
-} from "../src/app/api/tx/[hash]/route";
+import { toPaymentRecord } from "../src/app/api/tx/[hash]/route";
+import { checkRateLimit } from "../src/lib/rateLimit";
 
 describe("networks", () => {
   it("parses valid networks and defaults to testnet", () => {

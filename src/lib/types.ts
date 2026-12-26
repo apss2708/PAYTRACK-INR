@@ -6,7 +6,7 @@ export type AssetInfo = {
   issuer?: string;
 };
 
-export type FxRateInfo = {
+type FxRateInfo = {
   baseAsset: string;
   baseToUsd?: number;
   baseToUsdSource?: string;

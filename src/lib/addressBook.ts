@@ -2,7 +2,7 @@
  * Local address book: labels ("Client X", "Tuition") for Stellar accounts.
  * Stored only in this browser's localStorage — never sent to any server.
  */
-export const ADDRESS_BOOK_KEY = "paytrack.addressBook.v1";
+const ADDRESS_BOOK_KEY = "paytrack.addressBook.v1";
 
 export type AddressBook = Record<string, string>;
 

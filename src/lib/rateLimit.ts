@@ -25,7 +25,3 @@ export function rateLimitKeyFromRequest(request: Request): string {
   return forwarded?.split(",")[0]?.trim() || "unknown";
 }
 
-/** Test helper: clears all limiter state. */
-export function resetRateLimits(): void {
-  hits.clear();
-}

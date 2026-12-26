@@ -10,15 +10,13 @@ import {
 import { logger } from "@/lib/logger";
 import { NETWORKS, parseNetwork } from "@/lib/networks";
 import { checkRateLimit, rateLimitKeyFromRequest } from "@/lib/rateLimit";
+import { HASH_REGEX } from "@/lib/validation";
 
-export { checkRateLimit };
 import type { AssetInfo, StellarNetwork, TxReceipt } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
 /* ------------------------------------------------------------------ */
-
-const HASH_REGEX = /^[0-9a-f]{64}$/i;
 
 export const STATUS_OK = 200;
 export const STATUS_BAD_REQUEST = 400;
@@ -41,7 +39,7 @@ const errorNotFound = (network: StellarNetwork) =>
   `Transaction not found on ${NETWORKS[network].label}.`;
 
 /* Rate limiting lives in @/lib/rateLimit (shared with other API routes);
-   re-exported above for backwards compatibility with existing tests. */
+ */
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */

@@ -1,5 +1,5 @@
 import { Horizon } from "@stellar/stellar-sdk";
-import { NETWORKS, type NetworkConfig } from "./networks";
+import { NETWORKS } from "./networks";
 import type { StellarNetwork } from "./types";
 
 const TESTNET_URL = process.env.HORIZON_URL ?? NETWORKS.testnet.horizonUrl;
@@ -11,6 +11,7 @@ function horizonUrlFor(network: StellarNetwork): string {
 
 const servers = new Map<StellarNetwork, Horizon.Server>();
 
+/** Lazily creates (and caches) one Horizon client per network. */
 export function createStellarClient(
   network: StellarNetwork = "testnet"
 ): Horizon.Server {
@@ -21,12 +22,3 @@ export function createStellarClient(
   }
   return server;
 }
-
-/** Backwards-compatible default (testnet). */
-export const stellarServer = createStellarClient("testnet");
-
-export function networkPassphrase(network: StellarNetwork): string {
-  return NETWORKS[network].passphrase;
-}
-
-export type { NetworkConfig };

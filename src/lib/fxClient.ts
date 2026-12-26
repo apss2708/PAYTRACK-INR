@@ -57,7 +57,7 @@ const COINGECKO_XLM = "https://api.coingecko.com/api/v3/simple/price?ids=stellar
 const ER_API_USD = "https://open.er-api.com/v6/latest/USD";
 
 /* ------------------------------------------------------------------ */
-/*  Default cache instance (swappable via createFxClient)             */
+/*  Default cache instance (injectable per-call for tests)            */
 /* ------------------------------------------------------------------ */
 
 const defaultCache = new InMemoryFxCache();

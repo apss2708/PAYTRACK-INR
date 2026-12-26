@@ -30,7 +30,7 @@ export const NETWORKS: Record<StellarNetwork, NetworkConfig> = {
   },
 };
 
-export const DEFAULT_NETWORK: StellarNetwork = "testnet";
+const DEFAULT_NETWORK: StellarNetwork = "testnet";
 
 export function isStellarNetwork(value: string | null | undefined): value is StellarNetwork {
   return value === "testnet" || value === "mainnet";
