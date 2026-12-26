@@ -40,6 +40,18 @@ test.beforeEach(async ({ page }) => {
       body: JSON.stringify(receiptFixture),
     })
   );
+  await page.route("**/api/fx**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        xlmUsd: 0.222172,
+        usdToInr: 95.27,
+        xlmInr: 21.17,
+        asOf: "2026-12-26T00:00:00Z",
+      }),
+    })
+  );
   await page.route("**/api/account/**", (route) =>
     route.fulfill({
       status: 200,
@@ -96,6 +108,22 @@ test("account history lists payments and opens a receipt", async ({ page }) => {
 
   await expect(page.getByText("Payment receipt")).toBeVisible();
   await expect(page.getByText("INR 42.03", { exact: true })).toBeVisible();
+});
+
+test("successful lookup appears in recent lookups and is clickable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Transaction hash").fill(HASH);
+  await page.getByRole("button", { name: "Fetch details" }).click();
+  await expect(page.getByText("Payment receipt")).toBeVisible();
+
+  await expect(page.getByText("Recent lookups")).toBeVisible();
+  await expect(page.getByRole("button", { name: /2\.0000000 XLM/ })).toBeVisible();
+
+  // Clearing removes the list again.
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByText("Recent lookups")).toHaveCount(0);
 });
 
 test("invalid hash shows inline validation error", async ({ page }) => {

@@ -5,6 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { useReactToPrint } from "react-to-print";
 import { parseNetwork } from "@/lib/networks";
 import { HASH_REGEX } from "@/lib/validation";
+import {
+  addRecentLookup,
+  clearRecentLookups,
+  loadRecentLookups,
+  type RecentLookup,
+} from "@/lib/recent";
 import type { StellarNetwork, TxReceipt } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -46,6 +52,14 @@ const buildErrorDetails = (
   return details;
 };
 
+function safeLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Hook return type                                                  */
 /* ------------------------------------------------------------------ */
@@ -63,6 +77,8 @@ export type TransactionReceiptState = {
   error: string | null;
   errorDetails: string[] | null;
   isLoading: boolean;
+  recents: RecentLookup[];
+  clearRecents: () => void;
   printRef: React.RefObject<HTMLDivElement | null>;
   handleSubmit: (
     hashToSubmit?: string,
@@ -92,6 +108,9 @@ export function useTransactionReceipt(): TransactionReceiptState {
   const [isLoading, setIsLoading] = useState(false);
   const [network, setNetwork] = useState<StellarNetwork>(() =>
     parseNetwork(searchParams.get("network"))
+  );
+  const [recents, setRecents] = useState<RecentLookup[]>(() =>
+    loadRecentLookups(safeLocalStorage())
   );
   const printRef = useRef<HTMLDivElement>(null);
   const networkRef = useRef<StellarNetwork>(
@@ -159,8 +178,20 @@ export function useTransactionReceipt(): TransactionReceiptState {
           setError(data.error ?? "Unable to fetch transaction. Try again.");
           setErrorDetails(buildErrorDetails(response.status, targetHash));
         } else {
-          setReceipt(data.receipt as TxReceipt);
+          const fetched = data.receipt as TxReceipt;
+          setReceipt(fetched);
           syncUrl(targetHash, "", targetNetwork);
+          const storage = safeLocalStorage();
+          if (storage) {
+            const entry: RecentLookup = {
+              hash: fetched.hash,
+              network: fetched.network,
+              amount: fetched.amount,
+              assetCode: fetched.asset.code,
+              at: new Date().toISOString(),
+            };
+            setRecents((prev) => addRecentLookup(storage, prev, entry));
+          }
         }
       } catch {
         setError("Network error. Please try again.");
@@ -210,6 +241,19 @@ export function useTransactionReceipt(): TransactionReceiptState {
     setInputError(null);
   }, []);
 
+  const clearRecents = useCallback(() => {
+    const storage = safeLocalStorage();
+    if (storage) {
+      try {
+        setRecents(clearRecentLookups(storage));
+      } catch {
+        setRecents([]);
+      }
+    } else {
+      setRecents([]);
+    }
+  }, []);
+
   return {
     hash,
     setHash,
@@ -223,6 +267,8 @@ export function useTransactionReceipt(): TransactionReceiptState {
     error,
     errorDetails,
     isLoading,
+    recents,
+    clearRecents,
     printRef,
     handleSubmit,
     handleSampleClick,

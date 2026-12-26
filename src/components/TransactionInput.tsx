@@ -1,5 +1,10 @@
 import type { StellarNetwork } from "@/lib/types";
 
+export type SampleTransaction = {
+  label: string;
+  hash: string;
+};
+
 type TransactionInputProps = {
   value: string;
   onChange: (value: string) => void;
@@ -7,13 +12,10 @@ type TransactionInputProps = {
   isLoading: boolean;
   error?: string | null;
   network: StellarNetwork;
-  onNetworkChange: (network: StellarNetwork) => void;
+  samples?: SampleTransaction[];
+  onSampleClick?: (hash: string) => void;
+  samplesDisabled?: boolean;
 };
-
-const NETWORK_OPTIONS: { id: StellarNetwork; label: string }[] = [
-  { id: "testnet", label: "Testnet" },
-  { id: "mainnet", label: "Mainnet" },
-];
 
 export default function TransactionInput({
   value,
@@ -22,7 +24,9 @@ export default function TransactionInput({
   isLoading,
   error,
   network,
-  onNetworkChange,
+  samples,
+  onSampleClick,
+  samplesDisabled,
 }: TransactionInputProps) {
   return (
     <form
@@ -32,56 +36,17 @@ export default function TransactionInput({
         onSubmit();
       }}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
-            Transaction lookup
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-balance" style={{
-            fontFamily: "var(--font-display)",
-          }}>
-            Paste a Stellar hash
-          </h2>
-        </div>
-        <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-            network === "mainnet"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-amber-200 bg-amber-50 text-amber-800"
-          }`}
-        >
-          {network === "mainnet" ? "Mainnet" : "Testnet"}
-        </span>
-      </div>
-
-      <div
-        role="group"
-        aria-label="Stellar network"
-        className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-[var(--stroke)] bg-neutral-50 p-1"
-      >
-        {NETWORK_OPTIONS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={network === option.id}
-            onClick={() => onNetworkChange(option.id)}
-            disabled={isLoading}
-            className={`rounded-xl px-3 py-2 text-sm font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 ${
-              network === option.id
-                ? "bg-[var(--accent)] text-white shadow-sm"
-                : "text-[var(--muted)] hover:text-[var(--ink)]"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-      {network === "mainnet" ? (
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          Mainnet receipts are verifiable by anyone on the explorer. INR
-          values remain estimates, not exchange quotes.
+      <div>
+        <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
+          Transaction lookup
         </p>
-      ) : null}
+        <h2
+          className="mt-2 text-2xl font-semibold text-balance"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          Paste a Stellar hash
+        </h2>
+      </div>
 
       <label
         htmlFor="tx-hash"
@@ -102,7 +67,10 @@ export default function TransactionInput({
         disabled={isLoading}
       />
       <p className="mt-2 text-xs text-[var(--muted)]">
-        We only read data from Stellar {network}. No keys or signing required.
+        {network === "mainnet"
+          ? "Mainnet: anyone can verify this on the explorer. INR values are estimates, not exchange quotes."
+          : "Testnet demo data. Switch to Mainnet in the top bar for real transactions."}{" "}
+        No keys or signing required.
       </p>
 
       {error ? (
@@ -116,6 +84,29 @@ export default function TransactionInput({
       >
         {isLoading ? "Fetching receipt…" : "Fetch details"}
       </button>
+
+      {samples && samples.length > 0 && onSampleClick ? (
+        <div className="mt-4">
+          <p className="text-[11px] font-medium text-[var(--muted)]">
+            Try a sample
+            {samplesDisabled ? " (testnet hashes — switch back to Testnet)" : ""}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {samples.map((sample) => (
+              <button
+                key={sample.hash}
+                type="button"
+                disabled={isLoading || samplesDisabled}
+                onClick={() => onSampleClick(sample.hash)}
+                title={sample.hash}
+                className="rounded-full border border-[var(--stroke)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent-strong)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              >
+                {sample.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </form>
   );
 }

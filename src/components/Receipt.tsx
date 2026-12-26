@@ -1,5 +1,6 @@
 import { QRCodeSVG } from "qrcode.react";
 import AddressLabel from "@/components/AddressLabel";
+import CopyButton from "@/components/CopyButton";
 import type { TxReceipt } from "@/lib/types";
 import { NETWORKS } from "@/lib/networks";
 import {
@@ -15,22 +16,14 @@ type ReceiptProps = {
 };
 
 function formatStatus(status: TxReceipt["status"]): string {
-  if (status === "success") {
-    return "Success";
-  }
-  if (status === "failed") {
-    return "Failed";
-  }
+  if (status === "success") return "Success";
+  if (status === "failed") return "Failed";
   return "Unknown";
 }
 
 function statusStyles(status: TxReceipt["status"]): string {
-  if (status === "success") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  }
-  if (status === "failed") {
-    return "border-red-200 bg-red-50 text-red-800";
-  }
+  if (status === "success") return "border-emerald-200 bg-emerald-50 text-emerald-800";
+  if (status === "failed") return "border-red-200 bg-red-50 text-red-800";
   return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
@@ -40,6 +33,14 @@ function formatFeeXlm(feeCharged?: string): string {
   const stroops = Number(feeCharged);
   if (!Number.isFinite(stroops)) return "";
   return `${stroops / 10_000_000} XLM`;
+}
+
+function FieldLabel({ children }: { children: string }) {
+  return (
+    <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
+      {children}
+    </p>
+  );
 }
 
 export default function Receipt({ receipt, purpose }: ReceiptProps) {
@@ -54,9 +55,8 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
     receipt.asset.type === "native"
       ? "XLM"
       : issuerShort
-      ? `${receipt.asset.code} (${issuerShort})`
-      : receipt.asset.code;
-
+        ? `${receipt.asset.code} (${issuerShort})`
+        : receipt.asset.code;
   const inrSnippet =
     typeof receipt.amountInInr === "number"
       ? ` (${formatInr(receipt.amountInInr)})`
@@ -69,13 +69,14 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
 
   return (
     <div className="surface-soft print-reset rounded-3xl p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
             Payment receipt
           </p>
           <h3
-            className="mt-2 text-2xl font-semibold"
+            className="mt-1.5 text-2xl font-semibold"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {networkConfig.label}
@@ -89,17 +90,16 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
         </span>
       </div>
 
-      <p className="mt-4 text-sm text-[var(--muted)]">{summary}</p>
+      <p className="mt-3 text-sm text-[var(--muted)]">{summary}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--stroke)] bg-white p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Amount
-          </p>
-          <p className="mt-2 text-lg font-semibold tabular-nums">
+      {/* Amount + timestamp */}
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-orange-50/70 to-white p-4">
+          <FieldLabel>Amount</FieldLabel>
+          <p className="mt-2 text-[1.35rem] font-semibold leading-tight tabular-nums">
             {formatAmount(receipt.amount, receipt.asset.code)}
           </p>
-          <p className="mt-1 text-sm text-[var(--muted)] tabular-nums">
+          <p className="mt-1 text-sm font-medium text-[var(--accent-strong)] tabular-nums">
             {formatInr(receipt.amountInInr)}
           </p>
           {words ? (
@@ -107,107 +107,125 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
           ) : null}
         </div>
         <div className="rounded-2xl border border-[var(--stroke)] bg-white p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Timestamp (IST)
+          <FieldLabel>Timestamp (IST)</FieldLabel>
+          <p className="mt-2 text-[1.05rem] font-semibold leading-tight tabular-nums">
+            {receipt.timestampIst}
           </p>
-          <p className="mt-2 text-lg font-semibold tabular-nums">{receipt.timestampIst}</p>
-          <p className="mt-1 text-sm text-[var(--muted)] tabular-nums">
+          <p className="mt-1 text-xs text-[var(--muted)] tabular-nums">
             {receipt.timestampUtc} UTC
           </p>
         </div>
       </div>
 
-      <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            From
-          </dt>
-          <dd className="mt-2 font-mono text-xs text-[var(--ink)] break-all">
+      {/* Transfer row */}
+      <div className="mt-4 grid items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr]">
+        <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
+          <div className="flex items-center justify-between gap-2">
+            <FieldLabel>From</FieldLabel>
+            <CopyButton text={receipt.from} label="Copy sender account ID" />
+          </div>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--ink)] break-all">
             {receipt.from}
-          </dd>
+          </p>
           <AddressLabel account={receipt.from} />
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            To
-          </dt>
-          <dd className="mt-2 font-mono text-xs text-[var(--ink)] break-all">
+        <div
+          aria-hidden
+          className="flex items-center justify-center text-[var(--accent)]"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 rotate-90 sm:rotate-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M4 12h15m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
+          <div className="flex items-center justify-between gap-2">
+            <FieldLabel>To</FieldLabel>
+            <CopyButton text={receipt.to} label="Copy receiver account ID" />
+          </div>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--ink)] break-all">
             {receipt.to}
-          </dd>
+          </p>
           <AddressLabel account={receipt.to} />
         </div>
+      </div>
+
+      {/* Secondary facts */}
+      <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Asset
-          </dt>
-          <dd className="mt-2 text-[var(--ink)]">{assetLabel}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Ledger
-          </dt>
-          <dd className="mt-2 text-[var(--ink)] tabular-nums">{receipt.ledger}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Network
-          </dt>
-          <dd className="mt-2 text-[var(--ink)]">{networkConfig.label}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Network passphrase
-          </dt>
-          <dd className="mt-2 text-xs text-[var(--ink)] break-all">
-            {networkConfig.passphrase}
-          </dd>
+          <dt><FieldLabel>Asset</FieldLabel></dt>
+          <dd className="mt-1.5 text-[var(--ink)]">{assetLabel}</dd>
         </div>
         {feeLabel ? (
           <div>
-            <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Network fee
-            </dt>
-            <dd className="mt-2 text-[var(--ink)] tabular-nums">{feeLabel}</dd>
-          </div>
-        ) : null}
-        {receipt.operationCount ? (
-          <div>
-            <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Operations in tx
-            </dt>
-            <dd className="mt-2 text-[var(--ink)] tabular-nums">
-              {receipt.operationCount}
-            </dd>
+            <dt><FieldLabel>Network fee</FieldLabel></dt>
+            <dd className="mt-1.5 tabular-nums text-[var(--ink)]">{feeLabel}</dd>
           </div>
         ) : null}
         {receipt.memo ? (
-          <div>
-            <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              On-chain memo ({receipt.memoType})
-            </dt>
-            <dd className="mt-2 font-mono text-xs text-[var(--ink)] break-all">
+          <div className="sm:col-span-2">
+            <dt><FieldLabel>{`On-chain memo (${receipt.memoType})`}</FieldLabel></dt>
+            <dd className="mt-1.5 font-mono text-xs break-all text-[var(--ink)]">
               {receipt.memo}
             </dd>
           </div>
         ) : null}
-        <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Transaction hash
-          </dt>
-          <dd className="mt-2 font-mono text-xs text-[var(--ink)] break-all">
-            {receipt.hash}
-          </dd>
-        </div>
       </dl>
 
-      <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[var(--stroke)] bg-white p-4">
+      {/* Technical details (collapsed on screen, always printed) */}
+      <details className="receipt-details group mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-neutral-50/60 px-4 py-3">
+        <summary className="cursor-pointer text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]">
+          Technical details
+        </summary>
+        <dl className="mt-3 grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt><FieldLabel>Ledger</FieldLabel></dt>
+            <dd className="mt-1.5 tabular-nums text-[var(--ink)]">{receipt.ledger}</dd>
+          </div>
+          <div>
+            <dt><FieldLabel>Network</FieldLabel></dt>
+            <dd className="mt-1.5 text-[var(--ink)]">{networkConfig.label}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt><FieldLabel>Network passphrase</FieldLabel></dt>
+            <dd className="mt-1.5 text-xs break-all text-[var(--ink)]">
+              {networkConfig.passphrase}
+            </dd>
+          </div>
+          {receipt.operationCount ? (
+            <div>
+              <dt><FieldLabel>Operations in tx</FieldLabel></dt>
+              <dd className="mt-1.5 tabular-nums text-[var(--ink)]">
+                {receipt.operationCount}
+              </dd>
+            </div>
+          ) : null}
+          <div className="sm:col-span-2">
+            <dt>
+              <span className="flex items-center gap-2">
+                <FieldLabel>Transaction hash</FieldLabel>
+                <CopyButton text={receipt.hash} label="Copy transaction hash" />
+              </span>
+            </dt>
+            <dd className="mt-1.5 font-mono text-xs break-all text-[var(--ink)]">
+              {receipt.hash}
+            </dd>
+          </div>
+        </dl>
+      </details>
+
+      {/* Verification */}
+      <div className="mt-4 flex min-w-0 items-center gap-4 rounded-2xl border border-[var(--stroke)] bg-white p-4">
         <div className="shrink-0 rounded-xl border border-[var(--stroke)] bg-white p-2">
           <QRCodeSVG value={explorerUrl} size={72} marginSize={0} />
         </div>
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Verify on explorer
-          </p>
+          <FieldLabel>Verify on explorer</FieldLabel>
           <p className="mt-1 text-xs text-[var(--muted)]">
             Scan to open this transaction on Stellar Expert, or open it
             directly:
@@ -223,22 +241,22 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-dashed border-[var(--stroke)] bg-white px-4 py-3">
-        <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-          Purpose
-        </p>
+      {/* Purpose */}
+      <div className="mt-4 rounded-2xl border border-dashed border-[var(--stroke)] bg-white px-4 py-3">
+        <FieldLabel>Purpose</FieldLabel>
         <p className="mt-2 text-sm">
           {purpose.trim() ? purpose : "Not provided"}
         </p>
       </div>
 
-      <div className="mt-6 text-xs text-[var(--muted)]">
+      {/* FX footnote */}
+      <div className="mt-5 text-xs leading-relaxed text-[var(--muted)]">
         <p>
           INR values are estimates using provider FX rates (see snapshot
           below). Not a bank or on-ramp quote.
         </p>
         {receipt.fxRateInfo ? (
-          <p className="mt-2 tabular-nums">
+          <p className="mt-1.5 tabular-nums">
             {receipt.fxRateInfo.rateMode === "historical"
               ? "FX on the transaction date: base "
               : "FX at lookup time: base "}

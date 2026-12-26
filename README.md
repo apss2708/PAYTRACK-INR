@@ -40,6 +40,8 @@ context.
 - **CSV export** — receipt CSV shaped for a CA / Schedule-VDA handover
   (amounts, INR estimate, FX snapshot with providers and rate mode, fee,
   memo, purpose, hash).
+- **Recent lookups** — your last 8 fetched receipts are one click away (this browser only).
+- **Live rate ticker** — current XLM ₹/$ in the top bar for context; receipts themselves use transaction-date rates.
 - **Address book** — nickname accounts ("Client X", "Tuition") on receipts;
   stored only on-device.
 - **Indian receipt details** — `en-IN` grouping (`INR 1,23,456.50`), amount
@@ -55,7 +57,7 @@ context.
 - **Blockchain:** `@stellar/stellar-sdk` (Horizon)
 - **PDF:** `@react-pdf/renderer` (server-side, externalized in
   `next.config.ts`); QR via `qrcode.react`; print via `react-to-print`
-- **Testing:** Vitest (unit/integration), Playwright (e2e, mocked Horizon)
+- **Testing:** Vitest (unit/integration, 45 tests), Playwright (e2e, mocked Horizon)
 
 Patterns: Anti-Corruption Layer (raw Horizon payloads → `TxReceipt`),
 MVVM (`useTransactionReceipt` hook owns state; components render),
@@ -71,6 +73,7 @@ src/
     api/account/[account]/route.ts  # GET account payment history
     api/receipt/pdf/route.ts # POST server-rendered PDF (re-fetches tx)
   components/                # TransactionInput, Receipt, AccountLookup,
+                             # RecentLookups, FxTicker, CopyButton,
                              # AddressLabel, ErrorBanner, LoadingSkeleton
   hooks/useTransactionReceipt.ts
   lib/
@@ -78,7 +81,7 @@ src/
     stellarClient.ts         # cached Horizon clients per network
     fxClient.ts              # live + historical FX providers with caching
     types.ts  format.ts  csv.ts  addressBook.ts  validation.ts
-    rateLimit.ts  logger.ts
+    rateLimit.ts  logger.ts  recent.ts
     pdf/ReceiptPdf.tsx
 tests/                       # Vitest suites
 e2e/                         # Playwright specs (mocked Horizon fixtures)
@@ -120,6 +123,7 @@ All routes are rate-limited per IP (60 req/min → `429`) and return
 | :--- | :--- |
 | `GET /api/tx/[hash]?network=testnet\|mainnet` | Receipt JSON for a transaction. `400` malformed hash/network, `404` not found on that network, `422` no supported payment op. Settled-tx responses: `Cache-Control: public, s-maxage=86400`. |
 | `GET /api/account/[account]?network=…&limit=1..50` | Recent payment ops for a `G…` account (payment/path-payment/create_account), newest first. `400` invalid account, `404` unknown account. Cached 30 s. |
+| `GET /api/fx` | Current XLM→USD / USD→INR for the header ticker (display context only; cached 60 s). |
 | `POST /api/receipt/pdf` `{ hash, network?, purpose? }` | Renders a PDF from server-fetched on-chain data. Client-supplied receipt fields are ignored. Returns `application/pdf`. |
 
 ---
@@ -131,7 +135,7 @@ npm run dev          # development server (hot reload)
 npm run build        # production build
 npm start            # production server
 npm run lint         # ESLint
-npm run test         # Vitest unit/integration (41 tests)
+npm run test         # Vitest unit/integration (45 tests)
 npm run test:e2e     # Playwright e2e (builds + boots its own server on :3102)
 ```
 

@@ -109,19 +109,19 @@ export default function ReceiptContainer({
   return (
     <div className="space-y-5">
       <div className="surface-card print-hidden rounded-3xl p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
-              Receipt preview
-            </p>
+        <div>
+          <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
+            Receipt preview
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <h2
-              className="mt-2 text-2xl font-semibold text-balance"
+              className="text-2xl font-semibold"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Ready for sharing
             </h2>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <button
               className={actionButtonClass}
               type="button"
@@ -191,11 +191,13 @@ export default function ReceiptContainer({
         </p>
       </div>
 
-      <div ref={printRef}>
+      <div ref={printRef} aria-live="polite">
         {isLoading ? (
           <LoadingSkeleton />
         ) : receipt ? (
-          <Receipt receipt={receipt} purpose={purpose} />
+          <div key={receipt.hash} className="receipt-enter">
+            <Receipt receipt={receipt} purpose={purpose} />
+          </div>
         ) : (
           <div className="surface-soft rounded-3xl p-6 text-sm text-[var(--muted)]">
             Paste a transaction hash to preview the receipt.
