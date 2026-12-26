@@ -45,6 +45,13 @@ export default function AccountLookup({
     setIsLoading(true);
     setPayments(null);
     try {
+      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+        const { fetchAccountClient } = await import("@/lib/clientData");
+        const fetched = await fetchAccountClient(account, network, 20);
+        setLoadedAccount(account);
+        setPayments(fetched);
+        return;
+      }
       const response = await fetch(
         `/api/account/${account}?network=${network}&limit=20`
       );
@@ -55,8 +62,12 @@ export default function AccountLookup({
       }
       setLoadedAccount(account);
       setPayments((data.payments ?? []) as AccountPayment[]);
-    } catch {
-      setError("Network error. Please try again.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error && "status" in caught
+          ? caught.message
+          : "Network error. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }

@@ -4,7 +4,7 @@ import type { StellarNetwork } from "./types";
  * Recent lookups, stored only in this browser's localStorage.
  * Newest first, deduplicated by (hash, network), capped.
  */
-export const RECENT_LOOKUPS_KEY = "paytrack.recentLookups.v1";
+const RECENT_LOOKUPS_KEY = "paytrack.recentLookups.v1";
 export const MAX_RECENT_LOOKUPS = 8;
 
 export type RecentLookup = {

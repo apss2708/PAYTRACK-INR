@@ -33,6 +33,12 @@ export default function FxTicker() {
 
     const load = async () => {
       try {
+        if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+          const { fetchFxSnapshotClient } = await import("@/lib/clientData");
+          const data = await fetchFxSnapshotClient();
+          if (!cancelled) setSnapshot(data);
+          return;
+        }
         const res = await fetch("/api/fx");
         if (!res.ok) return;
         const data = (await res.json()) as FxSnapshot;

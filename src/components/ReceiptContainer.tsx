@@ -38,22 +38,30 @@ export default function ReceiptContainer({
     setPdfBusy(true);
     setPdfError(null);
     try {
-      // Server re-fetches the tx from Horizon and renders the PDF from
-      // on-chain data — purpose is the only client-supplied text.
-      const response = await fetch("/api/receipt/pdf", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          hash: receipt.hash,
-          network: receipt.network,
-          purpose,
-        }),
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error ?? "PDF generation failed. Try again.");
+      let blob: Blob;
+      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+        // GitHub Pages: render in-browser from the receipt already fetched
+        // directly from Horizon on this device.
+        const { generateReceiptPdfBlob } = await import("@/lib/clientData");
+        blob = await generateReceiptPdfBlob(receipt, purpose);
+      } else {
+        // Server re-fetches the tx from Horizon and renders the PDF from
+        // on-chain data — purpose is the only client-supplied text.
+        const response = await fetch("/api/receipt/pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            hash: receipt.hash,
+            network: receipt.network,
+            purpose,
+          }),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error ?? "PDF generation failed. Try again.");
+        }
+        blob = await response.blob();
       }
-      const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

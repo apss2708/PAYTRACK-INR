@@ -82,6 +82,7 @@ src/
     fxClient.ts              # live + historical FX providers with caching
     types.ts  format.ts  csv.ts  addressBook.ts  validation.ts
     rateLimit.ts  logger.ts  recent.ts
+    receiptCore.ts  accountCore.ts  clientData.ts  # shared server+browser cores
     pdf/ReceiptPdf.tsx
 tests/                       # Vitest suites
 e2e/                         # Playwright specs (mocked Horizon fixtures)
@@ -137,10 +138,28 @@ npm start            # production server
 npm run lint         # ESLint
 npm run test         # Vitest unit/integration (45 tests)
 npm run test:e2e     # Playwright e2e (builds + boots its own server on :3102)
+npm run build:static # static export to out/ for GitHub Pages (see Deployment)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint → unit tests → build → Playwright
 e2e on every push/PR.
+
+### Deployment
+
+**GitHub Pages (static)** — `.github/workflows/pages.yml` deploys on every
+push to `main` to https://apss2708.github.io/PAYTRACK-INR/ . Pages has no
+server, so `npm run build:static` (which temporarily moves `src/app/api`
+aside — route handlers that read the Request cannot be exported) produces
+an `out/` bundle where the browser calls Horizon and the FX providers
+directly using the same core logic (`src/lib/clientData.ts`, all providers
+are CORS-enabled). Trade-offs vs server mode: no rate limiting or response
+caching headers, and the PDF is rendered in-browser from the receipt
+fetched on your device (the server-mode PDF route re-fetches from Horizon
+server-side and cannot be forged by request edits).
+
+**Server mode (e.g. Vercel)** — plain `npm run build && npm start` with the
+API routes active: rate limiting, cache headers, and server-rendered PDFs.
+Recommended if you need those guarantees.
 
 ---
 

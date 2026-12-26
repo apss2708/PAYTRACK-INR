@@ -169,33 +169,54 @@ export function useTransactionReceipt(): TransactionReceiptState {
       setPurpose("");
 
       try {
-        const response = await fetch(
-          `/api/tx/${targetHash}?network=${targetNetwork}`
-        );
-        const data = await response.json().catch(() => ({}));
+        let fetched: TxReceipt;
 
-        if (!response.ok) {
-          setError(data.error ?? "Unable to fetch transaction. Try again.");
-          setErrorDetails(buildErrorDetails(response.status, targetHash));
+        if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+          // GitHub Pages: no API routes — talk to Horizon from the browser.
+          const { fetchReceiptClient } = await import("@/lib/clientData");
+          fetched = await fetchReceiptClient(targetHash, targetNetwork);
         } else {
-          const fetched = data.receipt as TxReceipt;
-          setReceipt(fetched);
-          syncUrl(targetHash, "", targetNetwork);
-          const storage = safeLocalStorage();
-          if (storage) {
-            const entry: RecentLookup = {
-              hash: fetched.hash,
-              network: fetched.network,
-              amount: fetched.amount,
-              assetCode: fetched.asset.code,
-              at: new Date().toISOString(),
-            };
-            setRecents((prev) => addRecentLookup(storage, prev, entry));
+          const response = await fetch(
+            `/api/tx/${targetHash}?network=${targetNetwork}`
+          );
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            setError(data.error ?? "Unable to fetch transaction. Try again.");
+            setErrorDetails(buildErrorDetails(response.status, targetHash));
+            return;
           }
+          fetched = data.receipt as TxReceipt;
         }
-      } catch {
-        setError("Network error. Please try again.");
-        setErrorDetails(buildErrorDetails(null, targetHash, "Network error"));
+
+        setReceipt(fetched);
+        syncUrl(targetHash, "", targetNetwork);
+        const storage = safeLocalStorage();
+        if (storage) {
+          const entry: RecentLookup = {
+            hash: fetched.hash,
+            network: fetched.network,
+            amount: fetched.amount,
+            assetCode: fetched.asset.code,
+            at: new Date().toISOString(),
+          };
+          setRecents((prev) => addRecentLookup(storage, prev, entry));
+        }
+      } catch (caught) {
+        const status =
+          caught instanceof Error &&
+          "status" in caught &&
+          typeof (caught as { status?: unknown }).status === "number"
+            ? ((caught as { status: number }).status as number)
+            : null;
+        setError(
+          caught instanceof Error && status !== null
+            ? caught.message
+            : "Network error. Please try again."
+        );
+        setErrorDetails(
+          buildErrorDetails(status, targetHash, status === null ? "Network error" : undefined)
+        );
       } finally {
         setIsLoading(false);
       }
