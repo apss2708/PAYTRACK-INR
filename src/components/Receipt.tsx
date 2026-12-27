@@ -1,6 +1,8 @@
 import { QRCodeSVG } from "qrcode.react";
 import AddressLabel from "@/components/AddressLabel";
 import CopyButton from "@/components/CopyButton";
+import CountUp from "@/components/CountUp";
+import Identicon from "@/components/Identicon";
 import type { TxReceipt } from "@/lib/types";
 import { NETWORKS } from "@/lib/networks";
 import {
@@ -13,6 +15,7 @@ import {
 type ReceiptProps = {
   receipt: TxReceipt;
   purpose: string;
+  onPurposeChange?: (value: string) => void;
 };
 
 function formatStatus(status: TxReceipt["status"]): string {
@@ -22,9 +25,9 @@ function formatStatus(status: TxReceipt["status"]): string {
 }
 
 function statusStyles(status: TxReceipt["status"]): string {
-  if (status === "success") return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  if (status === "failed") return "border-red-200 bg-red-50 text-red-800";
-  return "border-amber-200 bg-amber-50 text-amber-800";
+  if (status === "success") return "border-emerald-700 bg-emerald-50 text-emerald-800";
+  if (status === "failed") return "border-red-700 bg-red-50 text-red-800";
+  return "border-amber-600 bg-amber-50 text-amber-800";
 }
 
 /** Horizon reports fees in stroops; 1 XLM = 10^7 stroops. */
@@ -43,7 +46,11 @@ function FieldLabel({ children }: { children: string }) {
   );
 }
 
-export default function Receipt({ receipt, purpose }: ReceiptProps) {
+export default function Receipt({
+  receipt,
+  purpose,
+  onPurposeChange,
+}: ReceiptProps) {
   const networkConfig = NETWORKS[receipt.network];
   const explorerUrl = networkConfig.explorerTxUrl(receipt.hash);
   const feeLabel = formatFeeXlm(receipt.feeCharged);
@@ -68,9 +75,9 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
   }.`;
 
   return (
-    <div className="surface-soft print-reset rounded-3xl p-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="surface-pass print-reset relative rounded-3xl p-6">
+      {/* Header + stamp */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
             Payment receipt
@@ -84,7 +91,7 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
           </h3>
         </div>
         <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles(receipt.status)}`}
+          className={`stamp rounded-md border-2 px-2.5 py-1 text-xs font-bold uppercase tracking-wider ${statusStyles(receipt.status)}`}
         >
           {formatStatus(receipt.status)}
         </span>
@@ -92,15 +99,33 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
 
       <p className="mt-3 text-sm text-[var(--muted)]">{summary}</p>
 
-      {/* Amount + timestamp */}
+      {/* Amount hero + timestamp */}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-orange-50/70 to-white p-4">
+        <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-orange-50/80 to-white p-4">
           <FieldLabel>Amount</FieldLabel>
-          <p className="mt-2 text-[1.35rem] font-semibold leading-tight tabular-nums">
+          <p
+            className="mt-2 text-[1.7rem] font-semibold leading-tight tabular-nums"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
             {formatAmount(receipt.amount, receipt.asset.code)}
           </p>
-          <p className="mt-1 text-sm font-medium text-[var(--accent-strong)] tabular-nums">
-            {formatInr(receipt.amountInInr)}
+          <p className="mt-1 text-base font-semibold text-[var(--accent)] tabular-nums">
+            {typeof receipt.amountInInr === "number" ? (
+              <>
+                INR{" "}
+                <CountUp
+                  value={receipt.amountInInr}
+                  format={(n) =>
+                    new Intl.NumberFormat("en-IN", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }).format(n)
+                  }
+                />
+              </>
+            ) : (
+              formatInr(receipt.amountInInr)
+            )}
           </p>
           {words ? (
             <p className="mt-1 text-xs text-[var(--muted)]">{words}</p>
@@ -117,18 +142,13 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
         </div>
       </div>
 
-      {/* Transfer row */}
+      {/* Transfer row with identicons */}
       <div className="mt-4 grid items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr]">
-        <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel>From</FieldLabel>
-            <CopyButton text={receipt.from} label="Copy sender account ID" />
-          </div>
-          <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--ink)] break-all">
-            {receipt.from}
-          </p>
-          <AddressLabel account={receipt.from} />
-        </div>
+        <PartyCard
+          label="From"
+          account={receipt.from}
+          copyLabel="Copy sender account ID"
+        />
         <div
           aria-hidden
           className="flex items-center justify-center text-[var(--accent)]"
@@ -143,16 +163,11 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
             <path d="M4 12h15m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel>To</FieldLabel>
-            <CopyButton text={receipt.to} label="Copy receiver account ID" />
-          </div>
-          <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--ink)] break-all">
-            {receipt.to}
-          </p>
-          <AddressLabel account={receipt.to} />
-        </div>
+        <PartyCard
+          label="To"
+          account={receipt.to}
+          copyLabel="Copy receiver account ID"
+        />
       </div>
 
       {/* Secondary facts */}
@@ -176,6 +191,59 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
           </div>
         ) : null}
       </dl>
+
+      {/* Purpose — edited on the pass itself */}
+      <div className="mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-white px-4 py-3">
+        <FieldLabel>Purpose</FieldLabel>
+        {onPurposeChange ? (
+          <input
+            aria-label="Payment purpose"
+            value={purpose}
+            onChange={(e) => onPurposeChange(e.target.value)}
+            placeholder="Add a note — invoice, tuition, support…"
+            autoComplete="off"
+            className="mt-1.5 w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
+          />
+        ) : (
+          <p className="mt-2 text-sm">
+            {purpose.trim() ? purpose : "Not provided"}
+          </p>
+        )}
+      </div>
+
+      {/* Perforation */}
+      <div aria-hidden className="relative mt-7 border-t-2 border-dashed border-[var(--stroke)]">
+        <span className="pass-notch absolute -top-[13px] -left-[37px] h-6 w-6 rounded-full border" />
+        <span className="pass-notch absolute -top-[13px] -right-[37px] h-6 w-6 rounded-full border" />
+      </div>
+
+      {/* Stub: verification */}
+      <div className="mt-5 flex min-w-0 items-center gap-4">
+        <div className="shrink-0 rounded-xl border border-[var(--stroke)] bg-white p-2">
+          <QRCodeSVG value={explorerUrl} size={72} marginSize={0} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <FieldLabel>Verify on explorer</FieldLabel>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Scan to open this transaction on Stellar Expert, or open it
+            directly:
+          </p>
+          <a
+            href={explorerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 block truncate text-sm font-medium text-[var(--accent)] underline-offset-2 hover:underline"
+          >
+            {explorerUrl}
+          </a>
+          <p className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="truncate font-mono text-[11px] text-[var(--muted)]">
+              {truncateAccount(receipt.hash, 18, 8)}
+            </span>
+            <CopyButton text={receipt.hash} label="Copy transaction hash" />
+          </p>
+        </div>
+      </div>
 
       {/* Technical details (collapsed on screen, always printed) */}
       <details className="receipt-details group mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-neutral-50/60 px-4 py-3">
@@ -206,48 +274,13 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
             </div>
           ) : null}
           <div className="sm:col-span-2">
-            <dt>
-              <span className="flex items-center gap-2">
-                <FieldLabel>Transaction hash</FieldLabel>
-                <CopyButton text={receipt.hash} label="Copy transaction hash" />
-              </span>
-            </dt>
+            <dt><FieldLabel>Transaction hash</FieldLabel></dt>
             <dd className="mt-1.5 font-mono text-xs break-all text-[var(--ink)]">
               {receipt.hash}
             </dd>
           </div>
         </dl>
       </details>
-
-      {/* Verification */}
-      <div className="mt-4 flex min-w-0 items-center gap-4 rounded-2xl border border-[var(--stroke)] bg-white p-4">
-        <div className="shrink-0 rounded-xl border border-[var(--stroke)] bg-white p-2">
-          <QRCodeSVG value={explorerUrl} size={72} marginSize={0} />
-        </div>
-        <div className="min-w-0">
-          <FieldLabel>Verify on explorer</FieldLabel>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            Scan to open this transaction on Stellar Expert, or open it
-            directly:
-          </p>
-          <a
-            href={explorerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 block truncate text-sm font-medium text-[var(--accent)] underline-offset-2 hover:underline"
-          >
-            {explorerUrl}
-          </a>
-        </div>
-      </div>
-
-      {/* Purpose */}
-      <div className="mt-4 rounded-2xl border border-dashed border-[var(--stroke)] bg-white px-4 py-3">
-        <FieldLabel>Purpose</FieldLabel>
-        <p className="mt-2 text-sm">
-          {purpose.trim() ? purpose : "Not provided"}
-        </p>
-      </div>
 
       {/* FX footnote */}
       <div className="mt-5 text-xs leading-relaxed text-[var(--muted)]">
@@ -269,6 +302,39 @@ export default function Receipt({ receipt, purpose }: ReceiptProps) {
             {receipt.fxRateInfo.asOf}.
           </p>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+function PartyCard({
+  label,
+  account,
+  copyLabel,
+}: {
+  label: string;
+  account: string;
+  copyLabel: string;
+}) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
+      <div className="flex items-center gap-3">
+        <Identicon account={account} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <FieldLabel>{label}</FieldLabel>
+            <CopyButton text={account} label={copyLabel} />
+          </div>
+          <p
+            className="mt-1 font-mono text-xs text-[var(--ink)]"
+            title={account}
+          >
+            {truncateAccount(account, 14, 6)}
+          </p>
+        </div>
+      </div>
+      <div className="pl-[48px]">
+        <AddressLabel account={account} />
       </div>
     </div>
   );

@@ -6,7 +6,22 @@ type FxSnapshot = {
   xlmUsd: number | null;
   usdToInr: number;
   xlmInr: number | null;
+  sparkline?: number[];
 };
+
+function sparklinePoints(values: number[], width = 56, height = 18): string {
+  if (values.length < 2) return "";
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  return values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * width;
+      const y = height - 2 - ((v - min) / range) * (height - 4);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
 
 const REFRESH_MS = 60_000;
 
@@ -80,6 +95,23 @@ export default function FxTicker() {
         </span>
       ) : null}
       <span className="hidden sm:inline">USD→INR {formatInr(snapshot.usdToInr)}</span>
+      {snapshot.sparkline && snapshot.sparkline.length > 1 ? (
+        <svg
+          aria-hidden
+          viewBox="0 0 56 18"
+          className="hidden h-[18px] w-[56px] md:block"
+          preserveAspectRatio="none"
+        >
+          <polyline
+            points={sparklinePoints(snapshot.sparkline)}
+            fill="none"
+            stroke="var(--accent-2)"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : null}
     </span>
   );
 }

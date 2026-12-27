@@ -41,6 +41,7 @@ context.
   (amounts, INR estimate, FX snapshot with providers and rate mode, fee,
   memo, purpose, hash).
 - **Recent lookups** — your last 8 fetched receipts are one click away (this browser only).
+- **Pass-style receipt** — dark command rail (Lookup / Accounts / Recent tabs), receipt designed as a printable pass with identicons, perforated verification stub, and purpose edited inline on the pass. See [`DESIGN.md`](DESIGN.md) for the token/system source of truth.
 - **Live rate ticker** — current XLM ₹/$ in the top bar for context; receipts themselves use transaction-date rates.
 - **Address book** — nickname accounts ("Client X", "Tuition") on receipts;
   stored only on-device.
@@ -57,7 +58,7 @@ context.
 - **Blockchain:** `@stellar/stellar-sdk` (Horizon)
 - **PDF:** `@react-pdf/renderer` (server-side, externalized in
   `next.config.ts`); QR via `qrcode.react`; print via `react-to-print`
-- **Testing:** Vitest (unit/integration, 45 tests), Playwright (e2e, mocked Horizon)
+- **Testing:** Vitest (unit/integration, 52 tests), Playwright (e2e, mocked Horizon)
 
 Patterns: Anti-Corruption Layer (raw Horizon payloads → `TxReceipt`),
 MVVM (`useTransactionReceipt` hook owns state; components render),
@@ -136,7 +137,7 @@ npm run dev          # development server (hot reload)
 npm run build        # production build
 npm start            # production server
 npm run lint         # ESLint
-npm run test         # Vitest unit/integration (45 tests)
+npm run test         # Vitest unit/integration (52 tests)
 npm run test:e2e     # Playwright e2e (builds + boots its own server on :3102)
 npm run build:static # static export to out/ for GitHub Pages (see Deployment)
 ```

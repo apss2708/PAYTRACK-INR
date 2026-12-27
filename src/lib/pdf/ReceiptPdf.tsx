@@ -5,8 +5,12 @@ import { amountInRupeesWords, formatAmount, formatInr } from "@/lib/format";
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontSize: 11, color: "#1a1a1a", fontFamily: "Helvetica" },
-  brand: { fontSize: 9, letterSpacing: 2, color: "#78716c", textTransform: "uppercase" },
-  title: { fontSize: 20, fontFamily: "Helvetica-Bold", marginTop: 4 },
+  brand: { fontSize: 9, letterSpacing: 2, color: "#a89f92", textTransform: "uppercase" },
+  title: { fontSize: 20, fontFamily: "Helvetica-Bold", marginTop: 4, color: "#f5efe6" },
+  headerBand: { backgroundColor: "#211d19", borderRadius: 12, padding: 18 },
+  headerRow: { flexDirection: "row" as const, justifyContent: "space-between" as const, marginTop: 6 },
+  amountValue: { fontSize: 22, fontFamily: "Helvetica-Bold" },
+  perforation: { borderTop: "1 dashed #d6d3d1", marginTop: 20, paddingTop: 14 },
   status: { fontSize: 11, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
   section: { marginTop: 18 },
   label: { fontSize: 8, letterSpacing: 1.5, color: "#78716c", textTransform: "uppercase", marginBottom: 3 },
@@ -49,20 +53,25 @@ export function ReceiptPdf({
       subject="Stellar payment receipt"
     >
       <Page size="A4" style={styles.page}>
-        <Text style={styles.brand}>PayTrack INR — Payment receipt</Text>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 2 }}>
-          <Text style={styles.title}>
-            {network.label}
-            {receipt.network === "testnet" ? " (demo)" : ""}
-          </Text>
-          <Text style={styles.status}>{receipt.status}</Text>
+        <View style={styles.headerBand}>
+          <Text style={styles.brand}>PayTrack INR — Payment receipt</Text>
+          <View style={styles.headerRow}>
+            <Text style={styles.title}>
+              {network.label}
+              {receipt.network === "testnet" ? " (demo)" : ""}
+            </Text>
+            <Text style={[styles.status, { color: "#f5efe6" }]}>{receipt.status}</Text>
+          </View>
         </View>
 
         <View style={[styles.section, styles.box]}>
           <View style={styles.row}>
-            <Row label="Amount">
-              {formatAmount(receipt.amount, receipt.asset.code)}
-            </Row>
+            <View style={styles.col}>
+              <Text style={styles.label}>Amount</Text>
+              <Text style={styles.amountValue}>
+                {formatAmount(receipt.amount, receipt.asset.code)}
+              </Text>
+            </View>
             <Row label="Timestamp (IST)">{receipt.timestampIst}</Row>
           </View>
           <View style={styles.row}>
@@ -107,12 +116,13 @@ export function ReceiptPdf({
             <Text style={styles.label}>Transaction hash</Text>
             <Text style={styles.mono}>{receipt.hash}</Text>
           </View>
-          <View>
+        </View>
+        <View style={styles.perforation} />
+        <View>
             <Text style={styles.label}>Verify on explorer</Text>
             <Text style={[styles.mono, styles.link]}>
               {network.explorerTxUrl(receipt.hash)}
             </Text>
-          </View>
         </View>
 
         <View style={[styles.section, styles.dashed]}>

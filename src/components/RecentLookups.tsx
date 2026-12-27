@@ -29,16 +29,16 @@ export default function RecentLookups({
   if (recents.length === 0) return null;
 
   return (
-    <div className="surface-card rounded-3xl p-5 print-hidden">
+    <div className="print-hidden">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
+        <h3 className="text-base font-semibold text-[var(--rail-ink)]">
           Recent lookups
-        </p>
+        </h3>
         <button
           type="button"
           onClick={onClear}
           disabled={disabled}
-          className="text-xs font-semibold text-[var(--muted)] underline-offset-2 transition hover:text-red-700 hover:underline disabled:opacity-50 cursor-pointer"
+          className="text-xs font-semibold text-[var(--rail-muted)] underline-offset-2 transition hover:text-red-300 hover:underline disabled:opacity-50 cursor-pointer"
         >
           Clear all
         </button>
@@ -50,13 +50,13 @@ export default function RecentLookups({
               type="button"
               disabled={disabled}
               onClick={() => onSelect(recent)}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--stroke)] bg-white px-3 py-2.5 text-left transition hover:border-[var(--accent)] hover:bg-orange-50/20 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--rail-stroke)] bg-[var(--rail-input)] px-3 py-2.5 text-left transition hover:border-[var(--accent-bright)] hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-bright)] cursor-pointer"
             >
               <span className="min-w-0">
-                <span className="block truncate text-xs font-semibold text-[var(--ink)] tabular-nums">
+                <span className="block truncate text-xs font-semibold text-[var(--rail-ink)] tabular-nums">
                   {formatAmount(recent.amount, recent.assetCode)}
                 </span>
-                <span className="block truncate font-mono text-[10px] text-[var(--muted)]">
+                <span className="block truncate font-mono text-[10px] text-[var(--rail-muted)]">
                   {truncateAccount(recent.hash)}
                 </span>
               </span>
@@ -70,7 +70,7 @@ export default function RecentLookups({
                 >
                   {recent.network === "mainnet" ? "Mainnet" : "Testnet"}
                 </span>
-                <span className="text-[10px] text-[var(--muted)] tabular-nums">
+                <span className="text-[10px] text-[var(--rail-muted)] tabular-nums">
                   {formatWhen(recent.at)}
                 </span>
               </span>
@@ -78,7 +78,7 @@ export default function RecentLookups({
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[11px] text-[var(--muted)]">
+      <p className="mt-2 text-[11px] text-[var(--rail-muted)]">
         Stored only in this browser. Clearing site data removes them.
       </p>
     </div>

@@ -80,19 +80,23 @@ export type FxSnapshotClient = {
   xlmUsd: number | null;
   usdToInr: number;
   xlmInr: number | null;
+  sparkline?: number[];
 };
 
 export async function fetchFxSnapshotClient(): Promise<FxSnapshotClient> {
-  const { getAssetToUsd, getUsdToInr } = await import("@/lib/fxClient");
-  const [xlmUsd, usdToInr] = await Promise.all([
+  const { getAssetToUsd, getUsdToInr, getXlmSparkline24h } =
+    await import("@/lib/fxClient");
+  const [xlmUsd, usdToInr, sparkline] = await Promise.all([
     getAssetToUsd("XLM"),
     getUsdToInr(),
+    getXlmSparkline24h(),
   ]);
   const xlmRate = xlmUsd?.rate ?? null;
   return {
     xlmUsd: xlmRate,
     usdToInr: usdToInr.rate,
     xlmInr: xlmRate !== null ? xlmRate * usdToInr.rate : null,
+    sparkline,
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import TransactionInput, {
   type SampleTransaction,
 } from "@/components/TransactionInput";
@@ -54,6 +54,10 @@ function HomeContent() {
     handlePrint,
   } = useTransactionReceipt();
 
+  const [railTab, setRailTab] = useState<"lookup" | "accounts" | "recent">(
+    "lookup"
+  );
+
   return (
     <div className="relative min-h-screen overflow-x-clip">
       <div
@@ -90,8 +94,16 @@ function HomeContent() {
             <div
               role="group"
               aria-label="Stellar network"
-              className="inline-flex gap-1 rounded-full border border-[var(--stroke)] bg-white/70 p-1"
+              className="relative inline-flex rounded-full border border-[var(--stroke)] bg-white/70 p-1"
             >
+              <span
+                aria-hidden
+                className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[var(--accent)] shadow-sm transition-transform duration-300 ease-out"
+                style={{
+                  transform:
+                    network === "mainnet" ? "translateX(100%)" : "translateX(0)",
+                }}
+              />
               {NETWORK_OPTIONS.map((option) => (
                 <button
                   key={option.id}
@@ -99,10 +111,8 @@ function HomeContent() {
                   aria-pressed={network === option.id}
                   onClick={() => setNetwork(option.id)}
                   disabled={isLoading}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 ${
-                    network === option.id
-                      ? "bg-[var(--accent)] text-white shadow-sm"
-                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  className={`relative z-10 w-[76px] rounded-full px-3.5 py-1.5 text-center text-xs font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    network === option.id ? "text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {option.label}
@@ -132,41 +142,87 @@ function HomeContent() {
 
       <main className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-14 pt-6">
         <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <section className="min-w-0 space-y-5 print-hidden">
-            <TransactionInput
-              value={hash}
-              onChange={(value) => {
-                setHash(value);
-                clearInputError();
-              }}
-              onSubmit={() => handleSubmit()}
-              isLoading={isLoading}
-              error={inputError}
-              network={network}
-              samples={SAMPLE_TRANSACTIONS}
-              onSampleClick={handleSampleClick}
-              samplesDisabled={network === "mainnet"}
-            />
+          <section className="surface-rail min-w-0 self-start rounded-3xl p-5 print-hidden">
+            <div
+              role="tablist"
+              aria-label="Lookup tools"
+              className="grid grid-cols-3 gap-1 rounded-full border border-[var(--rail-stroke)] bg-[var(--rail-input)] p-1"
+            >
+              {(
+                [
+                  ["lookup", "Lookup"],
+                  ["accounts", "Accounts"],
+                  ["recent", "Recent"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={railTab === id}
+                  onClick={() => setRailTab(id)}
+                  className={`rounded-full px-2 py-1.5 text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-bright)] ${
+                    railTab === id
+                      ? "bg-[var(--rail-ink)] text-[var(--rail)] shadow-sm"
+                      : "text-[var(--rail-muted)] hover:text-[var(--rail-ink)]"
+                  }`}
+                >
+                  {label}
+                  {id === "recent" && recents.length > 0
+                    ? ` (${recents.length})`
+                    : ""}
+                </button>
+              ))}
+            </div>
 
-            <AccountLookup
-              network={network}
-              disabled={isLoading}
-              onSelectPayment={(selectedHash) => {
-                setHash(selectedHash);
-                void handleSubmit(selectedHash);
-              }}
-            />
-
-            <RecentLookups
-              recents={recents}
-              disabled={isLoading}
-              onClear={clearRecents}
-              onSelect={(recent) => {
-                if (recent.network !== network) setNetwork(recent.network);
-                setHash(recent.hash);
-                void handleSubmit(recent.hash, recent.network);
-              }}
-            />
+            <div key={railTab} role="tabpanel" className="fade-in mt-5">
+              {railTab === "lookup" ? (
+                <TransactionInput
+                  value={hash}
+                  onChange={(value) => {
+                    setHash(value);
+                    clearInputError();
+                  }}
+                  onSubmit={() => handleSubmit()}
+                  isLoading={isLoading}
+                  error={inputError}
+                  network={network}
+                  samples={SAMPLE_TRANSACTIONS}
+                  onSampleClick={handleSampleClick}
+                  samplesDisabled={network === "mainnet"}
+                />
+              ) : railTab === "accounts" ? (
+                <AccountLookup
+                  network={network}
+                  disabled={isLoading}
+                  onSelectPayment={(selectedHash) => {
+                    setHash(selectedHash);
+                    void handleSubmit(selectedHash);
+                  }}
+                />
+              ) : recents.length > 0 ? (
+                <RecentLookups
+                  recents={recents}
+                  disabled={isLoading}
+                  onClear={clearRecents}
+                  onSelect={(recent) => {
+                    if (recent.network !== network) setNetwork(recent.network);
+                    setHash(recent.hash);
+                    void handleSubmit(recent.hash, recent.network);
+                  }}
+                />
+              ) : (
+                <div>
+                  <h3 className="text-xl font-semibold text-[var(--rail-ink)]">
+                    No recent lookups yet
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--rail-muted)]">
+                    Receipts you fetch will appear here for one-click access.
+                    They are stored only in this browser.
+                  </p>
+                </div>
+              )}
+            </div>
           </section>
 
           <section className="min-w-0 space-y-4">

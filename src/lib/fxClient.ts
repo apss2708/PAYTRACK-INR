@@ -396,3 +396,30 @@ export async function getAssetToUsdAt(
   const live = await getAssetToUsd("XLM", cache);
   return live ? { ...live, historical: false } : null;
 }
+
+/**
+ * Last-24h hourly XLM/USD closes for the header sparkline (display only).
+ * Returns [] when unavailable — the ticker simply renders without it.
+ */
+export async function getXlmSparkline24h(): Promise<number[]> {
+  // No in-memory cache here: server mode relies on the /api/fx HTTP cache
+  // (s-maxage=60) and static mode on the ticker's 60s refresh cadence.
+  try {
+    const end = new Date();
+    const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+    const url =
+      `https://api.exchange.coinbase.com/products/XLM-USD/candles` +
+      `?granularity=3600&start=${start.toISOString()}&end=${end.toISOString()}`;
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) return [];
+    const candles = (await res.json()) as unknown;
+    if (!Array.isArray(candles)) return [];
+    // Coinbase returns newest-first: [time, low, high, open, close, volume]
+    return candles
+      .filter((c) => Array.isArray(c) && isValidRate(c[4]))
+      .map((c) => (c as [number, number, number, number, number])[4])
+      .reverse();
+  } catch {
+    return [];
+  }
+}

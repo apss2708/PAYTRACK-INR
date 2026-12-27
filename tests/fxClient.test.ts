@@ -132,4 +132,24 @@ describe("fxClient", () => {
     expect(rate!.historical).toBe(true);
     expect(rate!.source).toContain("Coinbase");
   });
+
+  it("getXlmSparkline24h returns closes in chronological order", async () => {
+    // Coinbase returns newest-first hourly candles [time, low, high, open, close, vol]
+    const candles = [
+      [1780531200, 0.2, 0.23, 0.22, 0.21, 100],
+      [1780527600, 0.2, 0.23, 0.22, 0.18, 100],
+      [1780524000, 0.2, 0.23, 0.22, 0.15, 100],
+    ];
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => candles }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { getXlmSparkline24h } = await import("../src/lib/fxClient");
+    await expect(getXlmSparkline24h()).resolves.toEqual([0.15, 0.18, 0.21]);
+  });
+
+  it("getXlmSparkline24h returns [] on provider failure", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    const { getXlmSparkline24h } = await import("../src/lib/fxClient");
+    await expect(getXlmSparkline24h()).resolves.toEqual([]);
+  });
 });

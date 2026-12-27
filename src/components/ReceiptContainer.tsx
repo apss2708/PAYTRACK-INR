@@ -122,12 +122,7 @@ export default function ReceiptContainer({
             Receipt preview
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <h2
-              className="text-2xl font-semibold"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Ready for sharing
-            </h2>
+            <h2 className="text-2xl font-semibold">Ready for sharing</h2>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -178,25 +173,6 @@ export default function ReceiptContainer({
           </p>
         ) : null}
 
-        <label
-          htmlFor="purpose"
-          className="mt-6 block text-sm font-medium text-[var(--muted)]"
-        >
-          Payment purpose
-        </label>
-        <input
-          id="purpose"
-          name="purpose"
-          autoComplete="off"
-          className="mt-2 w-full rounded-2xl border border-[var(--stroke)] bg-white px-4 py-3 text-sm text-[var(--ink)] shadow-sm focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[rgba(226,106,59,0.25)] disabled:opacity-60"
-          placeholder="e.g. April freelance invoice…"
-          value={purpose}
-          onChange={(event) => onPurposeChange(event.target.value)}
-          disabled={!receipt || isLoading}
-        />
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          This note stays on your device and appears on the receipt.
-        </p>
       </div>
 
       <div ref={printRef} aria-live="polite">
@@ -204,11 +180,27 @@ export default function ReceiptContainer({
           <LoadingSkeleton />
         ) : receipt ? (
           <div key={receipt.hash} className="receipt-enter">
-            <Receipt receipt={receipt} purpose={purpose} />
+            <Receipt receipt={receipt} purpose={purpose} onPurposeChange={onPurposeChange} />
           </div>
         ) : (
-          <div className="surface-soft rounded-3xl p-6 text-sm text-[var(--muted)]">
-            Paste a transaction hash to preview the receipt.
+          <div className="surface-pass rounded-3xl border-dashed p-6 text-sm text-[var(--muted)]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.25em]">
+              Payment receipt
+            </p>
+            <div className="mt-4 space-y-3" aria-hidden>
+              <div className="h-8 w-2/3 rounded-lg bg-neutral-100" />
+              <div className="h-4 w-1/2 rounded bg-neutral-100" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="h-20 rounded-2xl bg-neutral-50" />
+                <div className="h-20 rounded-2xl bg-neutral-50" />
+              </div>
+              <div className="border-t-2 border-dashed border-[var(--stroke)]" />
+              <div className="h-16 rounded-2xl bg-neutral-50" />
+            </div>
+            <p className="mt-4">
+              Paste a transaction hash to preview the receipt — it will
+              appear here as a printable pass.
+            </p>
           </div>
         )}
       </div>

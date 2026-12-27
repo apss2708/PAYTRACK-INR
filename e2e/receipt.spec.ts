@@ -95,11 +95,12 @@ test("hash lookup renders receipt and updates shareable URL", async ({
 test("shared link auto-loads the receipt", async ({ page }) => {
   await page.goto(`/?tx=${HASH}&purpose=invoice-42`);
   await expect(page.getByText("Payment receipt")).toBeVisible();
-  await expect(page.getByText("invoice-42")).toBeVisible();
+  await expect(page.getByLabel("Payment purpose")).toHaveValue("invoice-42");
 });
 
 test("account history lists payments and opens a receipt", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("tab", { name: "Accounts" }).click();
   await page.getByLabel("Stellar account ID").fill(ACCOUNT);
   await page.getByRole("button", { name: "Fetch recent payments" }).click();
 
@@ -118,12 +119,13 @@ test("successful lookup appears in recent lookups and is clickable", async ({
   await page.getByRole("button", { name: "Fetch details" }).click();
   await expect(page.getByText("Payment receipt")).toBeVisible();
 
+  await page.getByRole("tab", { name: /Recent/ }).click();
   await expect(page.getByText("Recent lookups")).toBeVisible();
   await expect(page.getByRole("button", { name: /2\.0000000 XLM/ })).toBeVisible();
 
-  // Clearing removes the list again.
+  // Clearing returns the tab to its empty state.
   await page.getByRole("button", { name: "Clear all" }).click();
-  await expect(page.getByText("Recent lookups")).toHaveCount(0);
+  await expect(page.getByText("No recent lookups yet")).toBeVisible();
 });
 
 test("invalid hash shows inline validation error", async ({ page }) => {

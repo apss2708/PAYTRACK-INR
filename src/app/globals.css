@@ -2,15 +2,25 @@
 
 :root {
   --page-bg: #f7f1ea;
-  --ink: #1c1a16;
-  --muted: #5f5448;
+  --ink: #1c1917;
+  --muted: #655a4d;
   --card: #fffaf2;
-  --accent: #e26a3b;
-  --accent-strong: #bb4a26;
-  --accent-2: #2c6a4f;
+  /* AA-compliant primary (white text ≈4.6:1). Bright saffron is decorative only. */
+  --accent: #c74e24;
+  --accent-strong: #9a3d1e;
+  --accent-bright: #e26a3b;
+  --accent-2: #047857;
+  --danger: #b91c1c;
   --stroke: #e6dac9;
-  --shadow: 0 20px 60px rgba(15, 12, 9, 0.12);
-  --shadow-soft: 0 10px 30px rgba(15, 12, 9, 0.12);
+  /* Command rail (dark warm charcoal) */
+  --rail: #211d19;
+  --rail-ink: #f5efe6;
+  --rail-muted: #a89f92;
+  --rail-stroke: rgba(245, 239, 230, 0.14);
+  --rail-input: rgba(245, 239, 230, 0.08);
+  --shadow: 0 20px 60px rgba(28, 25, 23, 0.16);
+  --shadow-soft: 0 10px 30px rgba(28, 25, 23, 0.10);
+  --shadow-pass: 0 24px 70px rgba(28, 25, 23, 0.18);
   --font-body: var(--font-plex-sans);
   --font-display: var(--font-fraunces);
 }
@@ -22,7 +32,7 @@ body {
 }
 
 ::selection {
-  background: rgba(226, 106, 59, 0.25);
+  background: rgba(199, 78, 36, 0.25);
 }
 
 .surface-card {
@@ -37,6 +47,18 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
+.surface-pass {
+  background: #ffffff;
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow-pass);
+}
+
+.surface-rail {
+  background: var(--rail);
+  border: 1px solid rgba(28, 25, 23, 0.9);
+  box-shadow: var(--shadow);
+}
+
 .text-muted {
   color: var(--muted);
 }
@@ -45,7 +67,22 @@ body {
 @keyframes receipt-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.receipt-enter {
+  animation: receipt-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -53,21 +90,19 @@ body {
   }
 }
 
-.receipt-enter {
-  animation: receipt-enter 0.35s ease-out both;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .fade-in {
-  animation: fade-in 0.25s ease-out both;
+  animation: fade-in 0.2s ease-out both;
+}
+
+/* Status stamp on the pass */
+.stamp {
+  transform: rotate(-4deg);
+}
+
+/* Perforation notches on the pass tear-line (page-bg circles punched out) */
+.pass-notch {
+  background: var(--page-bg);
+  border: 1px solid var(--stroke);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -102,5 +137,9 @@ body {
   .receipt-details > *:not(summary) {
     display: block !important;
     content-visibility: visible !important;
+  }
+
+  .pass-notch {
+    display: none;
   }
 }

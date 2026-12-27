@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAssetToUsd, getUsdToInr } from "@/lib/fxClient";
+import {
+  getAssetToUsd,
+  getUsdToInr,
+  getXlmSparkline24h,
+} from "@/lib/fxClient";
 import { checkRateLimit, rateLimitKeyFromRequest } from "@/lib/rateLimit";
 
 /**
@@ -14,9 +18,10 @@ export async function GET(request: Request) {
     );
   }
 
-  const [xlmUsd, usdToInr] = await Promise.all([
+  const [xlmUsd, usdToInr, sparkline] = await Promise.all([
     getAssetToUsd("XLM"),
     getUsdToInr(),
+    getXlmSparkline24h(),
   ]);
 
   const xlmRate = xlmUsd?.rate ?? null;
@@ -26,6 +31,7 @@ export async function GET(request: Request) {
       xlmUsd: xlmRate,
       usdToInr: usdToInr.rate,
       xlmInr: xlmRate !== null ? xlmRate * usdToInr.rate : null,
+      sparkline,
       asOf: usdToInr.asOf,
       sources: {
         xlmUsd: xlmUsd?.source ?? null,
