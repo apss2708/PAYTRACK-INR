@@ -9,8 +9,11 @@ context.
 - **Networks:** Stellar testnet (default) and mainnet — toggle in the UI or
   `?network=mainnet` on the API.
 - **Privacy-first:** no login, no keys, no signing, no server storage.
-  Address-book labels and history live only in your browser's
-  localStorage.
+  Address-book labels, recent lookups, and theme choice live only in your
+  browser's localStorage.
+
+**Live demo:** https://apss2708.github.io/PAYTRACK-INR/ (GitHub Pages) ·
+**Local:** `npm run dev` → http://localhost:3000
 
 ---
 
@@ -43,7 +46,7 @@ context.
 - **Recent lookups** — your last 8 fetched receipts are one click away (this browser only).
 - **Light & dark themes** — warm paper by day, charcoal by night; toggle in the top bar, persisted on-device (`DESIGN.md` §6).
 - **Pass-style receipt** — dark command rail (Lookup / Accounts / Recent tabs), receipt designed as a printable pass with identicons, perforated verification stub, and purpose edited inline on the pass. See [`DESIGN.md`](DESIGN.md) for the token/system source of truth.
-- **Live rate ticker** — current XLM ₹/$ in the top bar for context; receipts themselves use transaction-date rates.
+- **Live rate ticker** — current XLM ₹/$ plus a 24h sparkline in the top bar for context; receipts themselves use transaction-date rates.
 - **Address book** — nickname accounts ("Client X", "Tuition") on receipts;
   stored only on-device.
 - **Indian receipt details** — `en-IN` grouping (`INR 1,23,456.50`), amount
@@ -76,6 +79,7 @@ src/
     api/receipt/pdf/route.ts # POST server-rendered PDF (re-fetches tx)
   components/                # TransactionInput, Receipt, AccountLookup,
                              # RecentLookups, FxTicker, CopyButton,
+                             # ThemeToggle, Identicon, CountUp,
                              # AddressLabel, ErrorBanner, LoadingSkeleton
   hooks/useTransactionReceipt.ts
   lib/
@@ -85,6 +89,7 @@ src/
     types.ts  format.ts  csv.ts  addressBook.ts  validation.ts
     rateLimit.ts  logger.ts  recent.ts
     receiptCore.ts  accountCore.ts  clientData.ts  # shared server+browser cores
+    identicon.ts              # deterministic account avatars
     pdf/ReceiptPdf.tsx
 tests/                       # Vitest suites
 e2e/                         # Playwright specs (mocked Horizon fixtures)
