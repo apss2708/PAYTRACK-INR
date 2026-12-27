@@ -10,7 +10,6 @@
   --accent-strong: #9a3d1e;
   --accent-bright: #e26a3b;
   --accent-2: #047857;
-  --danger: #b91c1c;
   --stroke: #e6dac9;
   /* Command rail (dark warm charcoal) */
   --rail: #211d19;
@@ -81,10 +80,6 @@ body {
   background: var(--rail);
   border: 1px solid rgba(28, 25, 23, 0.9);
   box-shadow: var(--shadow);
-}
-
-.text-muted {
-  color: var(--muted);
 }
 
 /* Receipt entrance: subtle rise-and-fade when a result lands. */

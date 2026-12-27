@@ -66,7 +66,7 @@ type HorizonError = {
 };
 
 /* ------------------------------------------------------------------ */
-/*  Dependency Injection interfaces (P3)                              */
+/*  Dependency Injection interfaces (mockable for tests)              */
 /* ------------------------------------------------------------------ */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
