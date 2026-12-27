@@ -101,7 +101,7 @@ export default function Receipt({
 
       {/* Amount hero + timestamp */}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-orange-50/80 to-white p-4">
+        <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-[var(--card)] to-[var(--surface)] p-4">
           <FieldLabel>Amount</FieldLabel>
           <p
             className="mt-2 text-[1.7rem] font-semibold leading-tight tabular-nums"
@@ -131,7 +131,7 @@ export default function Receipt({
             <p className="mt-1 text-xs text-[var(--muted)]">{words}</p>
           ) : null}
         </div>
-        <div className="rounded-2xl border border-[var(--stroke)] bg-white p-4">
+        <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] p-4">
           <FieldLabel>Timestamp (IST)</FieldLabel>
           <p className="mt-2 text-[1.05rem] font-semibold leading-tight tabular-nums">
             {receipt.timestampIst}
@@ -193,7 +193,7 @@ export default function Receipt({
       </dl>
 
       {/* Purpose — edited on the pass itself */}
-      <div className="mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-white px-4 py-3">
+      <div className="mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-[var(--surface)] px-4 py-3">
         <FieldLabel>Purpose</FieldLabel>
         {onPurposeChange ? (
           <input
@@ -246,7 +246,7 @@ export default function Receipt({
       </div>
 
       {/* Technical details (collapsed on screen, always printed) */}
-      <details className="receipt-details group mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-neutral-50/60 px-4 py-3">
+      <details className="receipt-details group mt-5 rounded-2xl border border-dashed border-[var(--stroke)] bg-[var(--surface-soft)] px-4 py-3">
         <summary className="cursor-pointer text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]">
           Technical details
         </summary>
@@ -317,7 +317,7 @@ function PartyCard({
   copyLabel: string;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-white p-4">
+    <div className="min-w-0 rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] p-4">
       <div className="flex items-center gap-3">
         <Identicon account={account} />
         <div className="min-w-0 flex-1">

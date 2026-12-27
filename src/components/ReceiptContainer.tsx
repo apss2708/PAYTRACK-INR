@@ -188,14 +188,14 @@ export default function ReceiptContainer({
               Payment receipt
             </p>
             <div className="mt-4 space-y-3" aria-hidden>
-              <div className="h-8 w-2/3 rounded-lg bg-neutral-100" />
-              <div className="h-4 w-1/2 rounded bg-neutral-100" />
+              <div className="h-8 w-2/3 rounded-lg bg-[var(--surface-soft)]" />
+              <div className="h-4 w-1/2 rounded bg-[var(--surface-soft)]" />
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="h-20 rounded-2xl bg-neutral-50" />
-                <div className="h-20 rounded-2xl bg-neutral-50" />
+                <div className="h-20 rounded-2xl bg-[var(--surface-soft)]" />
+                <div className="h-20 rounded-2xl bg-[var(--surface-soft)]" />
               </div>
               <div className="border-t-2 border-dashed border-[var(--stroke)]" />
-              <div className="h-16 rounded-2xl bg-neutral-50" />
+              <div className="h-16 rounded-2xl bg-[var(--surface-soft)]" />
             </div>
             <p className="mt-4">
               Paste a transaction hash to preview the receipt — it will

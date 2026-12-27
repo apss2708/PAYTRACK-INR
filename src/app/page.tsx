@@ -7,6 +7,7 @@ import TransactionInput, {
 import AccountLookup from "@/components/AccountLookup";
 import RecentLookups from "@/components/RecentLookups";
 import FxTicker from "@/components/FxTicker";
+import ThemeToggle from "@/components/ThemeToggle";
 import ErrorBanner from "@/components/ErrorBanner";
 import ReceiptContainer from "@/components/ReceiptContainer";
 import { useTransactionReceipt } from "@/hooks/useTransactionReceipt";
@@ -70,7 +71,7 @@ function HomeContent() {
       />
 
       {/* Top bar: brand, live rates, network switch */}
-      <header className="print-hidden sticky top-0 z-20 border-b border-[var(--stroke)]/70 bg-[rgba(247,241,234,0.85)] backdrop-blur-md">
+      <header className="print-hidden sticky top-0 z-20 border-b border-[var(--stroke)]/70 bg-[var(--topbar-bg)] backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <div className="flex items-center gap-3">
             <div
@@ -91,10 +92,11 @@ function HomeContent() {
 
           <div className="flex flex-wrap items-center gap-2">
             <FxTicker />
+            <ThemeToggle />
             <div
               role="group"
               aria-label="Stellar network"
-              className="relative inline-flex rounded-full border border-[var(--stroke)] bg-white/70 p-1"
+              className="relative inline-flex rounded-full border border-[var(--stroke)] bg-[var(--surface)]/70 p-1"
             >
               <span
                 aria-hidden

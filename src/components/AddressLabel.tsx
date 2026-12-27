@@ -77,7 +77,7 @@ export default function AddressLabel({ account }: AddressLabelProps) {
           placeholder="Label for this account…"
           aria-label={`Label for ${account}`}
           autoFocus
-          className="w-44 rounded-lg border border-[var(--stroke)] bg-white px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+          className="w-44 rounded-lg border border-[var(--stroke)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
         />
         <button
           type="button"

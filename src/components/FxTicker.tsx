@@ -77,7 +77,7 @@ export default function FxTicker() {
 
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full border border-[var(--stroke)] bg-white/70 px-3 py-1 text-xs text-[var(--muted)] tabular-nums"
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--stroke)] bg-[var(--surface)]/70 px-3 py-1 text-xs text-[var(--muted)] tabular-nums"
       title="Live rates for context. Receipts use the rate on the transaction date."
     >
       <span

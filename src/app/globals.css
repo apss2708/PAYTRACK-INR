@@ -21,8 +21,32 @@
   --shadow: 0 20px 60px rgba(28, 25, 23, 0.16);
   --shadow-soft: 0 10px 30px rgba(28, 25, 23, 0.10);
   --shadow-pass: 0 24px 70px rgba(28, 25, 23, 0.18);
+  --surface: #ffffff;
+  --surface-soft: #fafaf9;
+  --skeleton: #e5e5e5;
+  --topbar-bg: rgba(247, 241, 234, 0.85);
   --font-body: var(--font-plex-sans);
   --font-display: var(--font-fraunces);
+}
+
+/* Dark theme — warm charcoal paper. Toggled via data-theme on <html>;
+   tokens flip, components stay token-driven. Print/PDF always light. */
+[data-theme="dark"] {
+  --page-bg: #171310;
+  --ink: #f3ece1;
+  --muted: #b3a692;
+  --card: #221d18;
+  --surface: #2a231c;
+  --surface-soft: #241e18;
+  --skeleton: #3a332a;
+  --stroke: #453b2f;
+  --topbar-bg: rgba(23, 19, 16, 0.85);
+  --accent: #e8764a;
+  --accent-strong: #f08a5c;
+  --accent-2: #34d399;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --shadow-pass: 0 24px 70px rgba(0, 0, 0, 0.5);
 }
 
 body {
@@ -42,13 +66,13 @@ body {
 }
 
 .surface-soft {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--stroke);
   box-shadow: var(--shadow-soft);
 }
 
 .surface-pass {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--stroke);
   box-shadow: var(--shadow-pass);
 }

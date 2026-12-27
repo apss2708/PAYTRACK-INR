@@ -71,7 +71,17 @@ Bright is decorative only because white on `#E26A3B` fails AA.
   Recent), TicketReceipt (the pass: amount hero, perforation, QR stub,
   purpose-on-pass), ReceiptActions.
 
-## 6. Layout Principles
+## 6. Dark Theme
+
+`[data-theme="dark"]` on `<html>` flips the paper tokens to warm charcoal
+(page `#171310`, ink `#F3ECE1`, surface `#2A231C`, stroke `#453B2F`) and
+brightens the accent for dark backgrounds. The command rail is already
+dark in both themes. Choice persists in `localStorage` (`paytrack.theme`),
+falls back to `prefers-color-scheme`, and is applied pre-paint by an
+inline script in `app/layout.tsx` (no FOUC). Print and PDF always render
+light — the QR code background intentionally stays white in both themes.
+
+## 7. Layout Principles
 
 - Desktop: sticky topbar, compact hero, `340px` rail + fluid stage;
   receipt max-width keeps lines scannable. Mobile (<1024px): single

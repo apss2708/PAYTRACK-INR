@@ -21,7 +21,7 @@ export default function ErrorBanner({
         {onRetry ? (
           <button
             type="button"
-            className="rounded-full border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full border border-red-200 bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={onRetry}
             disabled={isRetryDisabled}
           >

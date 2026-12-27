@@ -136,3 +136,17 @@ test("invalid hash shows inline validation error", async ({ page }) => {
     page.getByText("Hash must be 64 hex characters.")
   ).toBeVisible();
 });
+
+test("dark mode toggle applies and persists across reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Switch to light mode" })
+  ).toBeVisible();
+});

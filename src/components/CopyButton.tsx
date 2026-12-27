@@ -29,7 +29,7 @@ export default function CopyButton({ text, label, className = "" }: CopyButtonPr
       onClick={handleCopy}
       aria-label={label}
       title={label}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--stroke)] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer print-hidden ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--stroke)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer print-hidden ${className}`}
     >
       <svg
         aria-hidden
