@@ -172,7 +172,7 @@ export function useTransactionReceipt(): TransactionReceiptState {
         let fetched: TxReceipt;
 
         if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
-          // GitHub Pages: no API routes — talk to Horizon from the browser.
+          // Static export: no API routes — talk to Horizon from the browser.
           const { fetchReceiptClient } = await import("@/lib/clientData");
           fetched = await fetchReceiptClient(targetHash, targetNetwork);
         } else {

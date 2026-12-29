@@ -1,5 +1,5 @@
 /**
- * Static-export build for GitHub Pages.
+ * Static-export build (host the out/ folder anywhere static).
  *
  * Next.js cannot export route handlers that read the incoming Request
  * (see node_modules/next/dist/docs/.../static-exports.md), so this script
@@ -8,7 +8,7 @@
  * Horizon/FX providers directly (see src/lib/clientData.ts).
  *
  * Usage: npm run build:static
- * Optional env: NEXT_BASE_PATH=/PAYTRACK-INR for project Pages sites.
+ * Optional env: NEXT_BASE_PATH=/<repo> when served from a subpath.
  *
  * NOTE: stop any running dev/prod server first — Next's build output
  * directory is shared and rebuilding under a live server corrupts it.

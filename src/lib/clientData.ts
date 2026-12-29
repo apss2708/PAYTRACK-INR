@@ -8,9 +8,9 @@ import type { StellarClient } from "@/lib/receiptCore";
 import type { AccountStellarClient } from "@/lib/accountCore";
 
 /**
- * Browser data layer for the GitHub Pages static export.
+ * Browser data layer for the static-export build.
  *
- * On Pages there is no server, so the browser talks to Horizon and the
+ * With no server available, the browser talks to Horizon and the
  * FX providers directly (all CORS-enabled) using the same core logic as
  * the API routes. Dynamically imported by callers only in static mode,
  * so the Stellar SDK lands in a separate chunk that server deployments

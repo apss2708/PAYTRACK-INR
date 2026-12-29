@@ -14,7 +14,7 @@ import type { AssetInfo, StellarNetwork, TxReceipt } from "@/lib/types";
 /**
  * Client-safe receipt core: no Next.js/server imports, so the exact same
  * Horizon/FX logic runs in the API route (server mode) and directly in
- * the browser (GitHub Pages static export, see lib/clientData.ts).
+ * the browser (static export, see lib/clientData.ts).
  */
 
 /* ------------------------------------------------------------------ */

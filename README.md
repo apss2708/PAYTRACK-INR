@@ -12,7 +12,7 @@ context.
   Address-book labels, recent lookups, and theme choice live only in your
   browser's localStorage.
 
-**Live demo:** https://apss2708.github.io/PAYTRACK-INR/ (GitHub Pages) ·
+**Live demo:** https://paytrack-inr.vercel.app (Vercel) ·
 **Local:** `npm run dev` → http://localhost:3000
 
 ---
@@ -145,7 +145,7 @@ npm start            # production server
 npm run lint         # ESLint
 npm run test         # Vitest unit/integration (52 tests)
 npm run test:e2e     # Playwright e2e (builds + boots its own server on :3102)
-npm run build:static # static export to out/ for GitHub Pages (see Deployment)
+npm run build:static # static export to out/ (see Deployment)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint → unit tests → build → Playwright
@@ -153,20 +153,22 @@ e2e on every push/PR.
 
 ### Deployment
 
-**GitHub Pages (static)** — `.github/workflows/pages.yml` deploys on every
-push to `main` to https://apss2708.github.io/PAYTRACK-INR/ . Pages has no
-server, so `npm run build:static` (which temporarily moves `src/app/api`
-aside — route handlers that read the Request cannot be exported) produces
-an `out/` bundle where the browser calls Horizon and the FX providers
-directly using the same core logic (`src/lib/clientData.ts`, all providers
-are CORS-enabled). Trade-offs vs server mode: no rate limiting or response
-caching headers, and the PDF is rendered in-browser from the receipt
-fetched on your device (the server-mode PDF route re-fetches from Horizon
-server-side and cannot be forged by request edits).
+**Vercel (production)** — https://paytrack-inr.vercel.app/ runs the full
+server build: API routes with rate limiting and cache headers, plus
+server-rendered PDFs (the PDF route re-fetches from Horizon server-side,
+so it cannot be forged by request edits). Deployed via Vercel CLI
+(`vercel --prod`); connect the GitHub repo in the Vercel dashboard for
+push-to-deploy.
 
-**Server mode (e.g. Vercel)** — plain `npm run build && npm start` with the
-API routes active: rate limiting, cache headers, and server-rendered PDFs.
-Recommended if you need those guarantees.
+**Static export (self-host alternative)** — `npm run build:static`
+temporarily moves `src/app/api` aside (route handlers that read the
+Request cannot be exported) and produces an `out/` bundle where the
+browser calls Horizon and the FX providers directly using the same core
+logic (`src/lib/clientData.ts`, all providers are CORS-enabled).
+Trade-offs vs server mode: no rate limiting or response caching headers,
+and the PDF is rendered in-browser from the receipt fetched on your
+device. (Previously served via GitHub Pages; Pages hosting has been
+removed — Vercel is the canonical deployment.)
 
 ---
 

@@ -13,7 +13,7 @@ import {
 
 /**
  * Thin HTTP wrapper over lib/receiptCore.ts. The core also runs directly
- * in the browser for the GitHub Pages static export (lib/clientData.ts);
+ * in the browser for the static-export build (lib/clientData.ts);
  * this route adds validation, rate limiting, and cache headers.
  */
 

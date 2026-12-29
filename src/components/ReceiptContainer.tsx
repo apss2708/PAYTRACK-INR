@@ -40,7 +40,7 @@ export default function ReceiptContainer({
     try {
       let blob: Blob;
       if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
-        // GitHub Pages: render in-browser from the receipt already fetched
+        // Static export: render in-browser from the receipt already fetched
         // directly from Horizon on this device.
         const { generateReceiptPdfBlob } = await import("@/lib/clientData");
         blob = await generateReceiptPdfBlob(receipt, purpose);
