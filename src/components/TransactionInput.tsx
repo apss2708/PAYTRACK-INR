@@ -17,7 +17,7 @@ type TransactionInputProps = {
   samplesDisabled?: boolean;
 };
 
-/** Rail-native lookup form (dark command panel — see DESIGN.md). */
+/** Rail-native lookup form (dark command panel). */
 export default function TransactionInput({
   value,
   onChange,

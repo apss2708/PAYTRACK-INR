@@ -44,8 +44,8 @@ context.
   (amounts, INR estimate, FX snapshot with providers and rate mode, fee,
   memo, purpose, hash).
 - **Recent lookups** — your last 8 fetched receipts are one click away (this browser only).
-- **Light & dark themes** — warm paper by day, charcoal by night; toggle in the top bar, persisted on-device (`DESIGN.md` §6).
-- **Pass-style receipt** — dark command rail (Lookup / Accounts / Recent tabs), receipt designed as a printable pass with identicons, perforated verification stub, and purpose edited inline on the pass. See [`DESIGN.md`](DESIGN.md) for the token/system source of truth.
+- **Light & dark themes** — warm paper by day, charcoal by night; toggle in the top bar, persisted on-device.
+- **Pass-style receipt** — dark command rail (Lookup / Accounts / Recent tabs), receipt designed as a printable pass with identicons, perforated verification stub, and purpose edited inline on the pass.
 - **Live rate ticker** — current XLM ₹/$ plus a 24h sparkline in the top bar for context; receipts themselves use transaction-date rates.
 - **Address book** — nickname accounts ("Client X", "Tuition") on receipts;
   stored only on-device.
